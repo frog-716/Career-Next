@@ -1,0 +1,559 @@
+{
+  "verification": "G6 controlled local search",
+  "date": "2026-10-03",
+  "status": "MODULE_TESTS_PASS; NORMAL_PACKAGED_APP_INTEGRATION_OWNED_BY_ROOT",
+  "isolated_synthetic_only": true,
+  "red_evidence": [
+    {
+      "case": "native SQL thread termination",
+      "exit_code": 1,
+      "close_ms": 943.579959,
+      "command": "npx vitest run tests/integration/g6-search-control.test.ts --maxWorkers=1 (pre-fix Worker implementation)",
+      "output": "\n RUN  v5.0.3 /Users/frog/.codex/worktrees/g6-f4-desktop/Career-Next\n\n ❯ tests/integration/g6-search-control.test.ts (1 test | 1 failed) 1300ms\n   × a timed-out actual native SQL reader is really terminated; closing search does not wait for the SQL to finish 1259ms\n\n⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯\n\n FAIL  tests/integration/g6-search-control.test.ts > a timed-out actual native SQL reader is really terminated; closing search does not wait for the SQL to finish\nAssertionError: expected 943.579959 to be less than 500\n ❯ tests/integration/g6-search-control.test.ts:23:39\n     21|   expect(await readFile(path.join(root, 'career.sqlite.query-started')…\n     22|   const started = performance.now(); await search.close();\n     23|   expect(performance.now() - started).toBeLessThan(500);\n       |                                       ^\n     24| }, 10000);\n     25|\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯\n\n\n Test Files  1 failed (1)\n      Tests  1 failed (1)\n   Start at  17:19:40\n   Duration  1.58s (tests 88%, import 9%, transform 3%)\n\n"
+    },
+    {
+      "case": "between-document cursor",
+      "exit_code": 1,
+      "command": "npx vitest run tests/integration/g6-search-query.test.ts --maxWorkers=1 (pre-fix cursor implementation)",
+      "output": "\n RUN  v5.0.3 /Users/frog/.codex/worktrees/g6-f4-desktop/Career-Next\n\n ❯ tests/integration/g6-search-query.test.ts (5 tests | 1 failed) 1017ms\n   × a row-budget boundary between documents gives a usable continuation instead of restarting at the same first results 67ms\n\n⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯\n\n FAIL  tests/integration/g6-search-query.test.ts > a row-budget boundary between documents gives a usable continuation instead of restarting at the same first results\nAssertionError: expected undefined to be defined\n ❯ tests/integration/g6-search-query.test.ts:100:29\n     98|       for (const item of result.items) found.add(item.id);\n     99|       if (!result.partial) break;\n    100|       expect(result.cursor).toBeDefined(); cursor = result.cursor;\n       |                             ^\n    101|     }\n    102|     expect([...found].sort()).toEqual(ids);\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯\n\n\n Test Files  1 failed (1)\n      Tests  1 failed | 4 passed (5)\n   Start at  17:30:38\n   Duration  1.30s (tests 84%, import 12%, transform 4%)\n\n"
+    },
+    {
+      "case": "parent SIGKILL native reader orphan",
+      "exit_code": 1,
+      "command": "npx vitest run tests/integration/g6-search-parent-death.test.ts --maxWorkers=1 (pre-watchdog)",
+      "output": "\n RUN  v5.0.3 /Users/frog/.codex/worktrees/g6-f4-desktop/Career-Next\n\n ❯ tests/integration/g6-search-parent-death.test.ts (1 test | 1 failed) 687ms\n   × actual parent SIGKILL cannot leave a readonly helper orphaned in native SQL 629ms\n\n⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯\n\n FAIL  tests/integration/g6-search-parent-death.test.ts > actual parent SIGKILL cannot leave a readonly helper orphaned in native SQL\nAssertionError: expected true to be false // Object.is equality\n\n- Expected\n+ Received\n\n- false\n+ true\n\n ❯ tests/integration/g6-search-parent-death.test.ts:39:38\n\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯\n\n\n Test Files  1 failed (1)\n      Tests  1 failed (1)\n   Start at  17:36:19\n   Duration  906ms (tests 85%, import 12%, transform 2%)\n\n",
+      "observed": {
+        "root": "/var/folders/cl/wtl8p1w508g43s7b4wqsr5gh0000gn/T/career-g6-search-parent-death-MjGgn6",
+        "parentPid": 61405,
+        "childPid": 61406,
+        "parentExit": {
+          "code": null,
+          "signal": "SIGKILL"
+        },
+        "elapsedMs": 503.08275000000003,
+        "helperAliveAfterDeadline": true,
+        "startedActualNativeSQL": true
+      },
+      "cleanup": "finally SIGKILL observed residual helper"
+    }
+  ],
+  "final_tests": {
+    "command": "CAREER_SEARCH_PROBE_ELECTRON=/Users/frog/Projects/Career-Next/node_modules/electron/dist/Electron.app/Contents/MacOS/Electron npx vitest run tests/g6-search.test.ts tests/integration/g6-search-query.test.ts tests/integration/g6-search-control.test.ts tests/integration/g6-search-electron-process.test.ts tests/integration/g6-search-parent-death.test.ts --maxWorkers=1",
+    "exit_code": 0,
+    "files": 5,
+    "passed": 13,
+    "output": "\n RUN  v5.0.3 /Users/frog/.codex/worktrees/g6-f4-desktop/Career-Next\n\n\n Test Files  5 passed (5)\n      Tests  13 passed (13)\n   Start at  17:37:35\n   Duration  4.30s (tests 87%, import 11%, transform 2%)\n\n    Isolate  5 workers spawned · ~83ms startup each (spawn + environment, per file)\n             at least ~330ms faster with isolate: false — reuses workers across files instead of one per file\n\n"
+  },
+  "query": [
+    {
+      "query": "蛙",
+      "scope": "personal",
+      "result": {
+        "kind": "local-search.results",
+        "items": [
+          {
+            "owner": "wiki",
+            "id": "36bd0f7e-54b8-48c8-9353-f2e923c79aa2",
+            "revision": 1,
+            "title": "中文经验",
+            "snippet": "中文经验\n蒸牛蛙与中文输入。abc123"
+          }
+        ],
+        "partial": false,
+        "notice": "检索完成",
+        "observed": {
+          "rows": 2,
+          "bytes": 102,
+          "comparisons": 8,
+          "elapsedMs": 2.5200419999999966
+        }
+      }
+    },
+    {
+      "query": "牛蛙",
+      "scope": "personal",
+      "result": {
+        "kind": "local-search.results",
+        "items": [
+          {
+            "owner": "wiki",
+            "id": "36bd0f7e-54b8-48c8-9353-f2e923c79aa2",
+            "revision": 1,
+            "title": "中文经验",
+            "snippet": "中文经验\n蒸牛蛙与中文输入。abc123"
+          }
+        ],
+        "partial": false,
+        "notice": "检索完成",
+        "observed": {
+          "rows": 2,
+          "bytes": 102,
+          "comparisons": 8,
+          "elapsedMs": 2.4324999999999974
+        }
+      }
+    },
+    {
+      "query": "蒸牛蛙",
+      "scope": "personal",
+      "result": {
+        "kind": "local-search.results",
+        "items": [
+          {
+            "owner": "wiki",
+            "id": "36bd0f7e-54b8-48c8-9353-f2e923c79aa2",
+            "revision": 1,
+            "title": "中文经验",
+            "snippet": "中文经验\n蒸牛蛙与中文输入。abc123"
+          }
+        ],
+        "partial": false,
+        "notice": "检索完成",
+        "observed": {
+          "rows": 2,
+          "bytes": 102,
+          "comparisons": 8,
+          "elapsedMs": 2.386291
+        }
+      }
+    },
+    {
+      "query": "ABC123",
+      "scope": "personal",
+      "result": {
+        "kind": "local-search.results",
+        "items": [
+          {
+            "owner": "wiki",
+            "id": "36bd0f7e-54b8-48c8-9353-f2e923c79aa2",
+            "revision": 1,
+            "title": "中文经验",
+            "snippet": "中文经验\n蒸牛蛙与中文输入。abc123"
+          }
+        ],
+        "partial": false,
+        "notice": "检索完成",
+        "observed": {
+          "rows": 2,
+          "bytes": 102,
+          "comparisons": 20,
+          "elapsedMs": 2.533166999999999
+        }
+      }
+    },
+    {
+      "query": "没有匹配",
+      "scope": "personal",
+      "result": {
+        "kind": "local-search.results",
+        "items": [],
+        "partial": false,
+        "notice": "检索完成",
+        "observed": {
+          "rows": 1,
+          "bytes": 56,
+          "comparisons": 0,
+          "elapsedMs": 2.286833999999999
+        }
+      }
+    },
+    {
+      "scenario": "registered scope id",
+      "scoped": {
+        "kind": "local-search.results",
+        "items": [
+          {
+            "owner": "wiki",
+            "id": "71f629cf-9b80-4efd-bb5b-b524084701ab",
+            "revision": 1,
+            "title": "另一个范围",
+            "snippet": "另一个范围\n蒸牛蛙 unrelated scoped body"
+          }
+        ],
+        "partial": false,
+        "notice": "检索完成",
+        "observed": {
+          "rows": 2,
+          "bytes": 106,
+          "comparisons": 9,
+          "elapsedMs": 2.5594169999999963
+        }
+      }
+    },
+    {
+      "scenario": "large body partial",
+      "budget": {
+        "rows": 20,
+        "bytes": 65536,
+        "comparisons": 50000
+      },
+      "result": {
+        "kind": "local-search.results",
+        "items": [],
+        "partial": true,
+        "notice": "结果未完整检索",
+        "cursor": {
+          "objectId": "0122fb8b-19bd-417c-a992-4e4d0b0362ee",
+          "ordinal": 15
+        },
+        "observed": {
+          "rows": 16,
+          "bytes": 61478,
+          "comparisons": 20476,
+          "elapsedMs": 4.076834000000005
+        }
+      }
+    },
+    {
+      "scenario": "large body partial",
+      "budget": {
+        "rows": 100,
+        "bytes": 8192,
+        "comparisons": 50000
+      },
+      "result": {
+        "kind": "local-search.results",
+        "items": [],
+        "partial": true,
+        "notice": "结果未完整检索",
+        "cursor": {
+          "objectId": "0122fb8b-19bd-417c-a992-4e4d0b0362ee",
+          "ordinal": 1
+        },
+        "observed": {
+          "rows": 2,
+          "bytes": 4148,
+          "comparisons": 1366,
+          "elapsedMs": 2.5588339999999974
+        }
+      }
+    },
+    {
+      "scenario": "large body partial",
+      "budget": {
+        "rows": 100,
+        "bytes": 65536,
+        "comparisons": 100
+      },
+      "result": {
+        "kind": "local-search.results",
+        "items": [],
+        "partial": true,
+        "notice": "结果未完整检索",
+        "cursor": {
+          "objectId": "0122fb8b-19bd-417c-a992-4e4d0b0362ee",
+          "ordinal": 0
+        },
+        "observed": {
+          "rows": 2,
+          "bytes": 4148,
+          "comparisons": 100,
+          "elapsedMs": 2.218499999999999
+        }
+      }
+    },
+    {
+      "scenario": "boundary/edit/purge",
+      "before": {
+        "kind": "local-search.results",
+        "items": [
+          {
+            "owner": "project",
+            "id": "390fac2f-3c14-4b8a-942c-66614c90aed1",
+            "revision": 1,
+            "title": "X",
+            "snippet": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa蒸牛蛙 abc123"
+          }
+        ],
+        "partial": false,
+        "notice": "检索完成",
+        "observed": {
+          "rows": 2,
+          "bytes": 124,
+          "comparisons": 66,
+          "elapsedMs": 2.3659999999999997
+        }
+      },
+      "old": {
+        "kind": "local-search.results",
+        "items": [],
+        "partial": false,
+        "notice": "检索完成",
+        "observed": {
+          "rows": 1,
+          "bytes": 47,
+          "comparisons": 0,
+          "elapsedMs": 2.2874579999999938
+        }
+      },
+      "removed": {
+        "kind": "local-search.results",
+        "items": [],
+        "partial": false,
+        "notice": "检索完成",
+        "observed": {
+          "rows": 0,
+          "bytes": 0,
+          "comparisons": 0,
+          "elapsedMs": 2.182583000000001
+        }
+      }
+    },
+    {
+      "scenario": "range plans",
+      "docPlan": [
+        {
+          "id": 5,
+          "parent": 0,
+          "notused": 50,
+          "detail": "SEARCH platform_local_search_documents USING INDEX platform_local_search_active (owner=? AND active=? AND object_id>?)"
+        }
+      ],
+      "chunkPlan": [
+        {
+          "id": 5,
+          "parent": 0,
+          "notused": 50,
+          "detail": "SEARCH platform_local_search_chunks USING INDEX sqlite_autoindex_platform_local_search_chunks_1 (owner=? AND object_id=? AND ordinal>?)"
+        }
+      ]
+    },
+    {
+      "scenario": "document boundary cursor",
+      "expectedIds": [
+        "1fd76fe4-896b-434a-9def-a7ff8a2c103a",
+        "402e8d8f-93c7-42e4-b577-465a58c5cae0",
+        "4cacdcea-92d2-43da-baa9-c80663ab46a2",
+        "a7cbd0d0-0dfb-4c0d-ba13-c647f0c5003e",
+        "cf6f33f1-522b-4455-b039-ed2c4d1bd9a5"
+      ],
+      "pages": [
+        {
+          "kind": "local-search.results",
+          "items": [
+            {
+              "owner": "project",
+              "id": "1fd76fe4-896b-434a-9def-a7ff8a2c103a",
+              "revision": 1,
+              "title": "中",
+              "snippet": "中\n中"
+            },
+            {
+              "owner": "project",
+              "id": "402e8d8f-93c7-42e4-b577-465a58c5cae0",
+              "revision": 1,
+              "title": "中",
+              "snippet": "中\n中"
+            }
+          ],
+          "partial": true,
+          "notice": "结果未完整检索",
+          "cursor": {
+            "objectId": "402e8d8f-93c7-42e4-b577-465a58c5cae0",
+            "ordinal": 9007199254740991
+          },
+          "observed": {
+            "rows": 4,
+            "bytes": 108,
+            "comparisons": 2,
+            "elapsedMs": 2.47025
+          }
+        },
+        {
+          "kind": "local-search.results",
+          "items": [
+            {
+              "owner": "project",
+              "id": "4cacdcea-92d2-43da-baa9-c80663ab46a2",
+              "revision": 1,
+              "title": "中",
+              "snippet": "中\n中"
+            }
+          ],
+          "partial": true,
+          "notice": "结果未完整检索",
+          "cursor": {
+            "objectId": "a7cbd0d0-0dfb-4c0d-ba13-c647f0c5003e",
+            "ordinal": 0
+          },
+          "observed": {
+            "rows": 4,
+            "bytes": 148,
+            "comparisons": 1,
+            "elapsedMs": 2.2974999999999994
+          }
+        },
+        {
+          "kind": "local-search.results",
+          "items": [
+            {
+              "owner": "project",
+              "id": "a7cbd0d0-0dfb-4c0d-ba13-c647f0c5003e",
+              "revision": 1,
+              "title": "中",
+              "snippet": "中\n中"
+            },
+            {
+              "owner": "project",
+              "id": "cf6f33f1-522b-4455-b039-ed2c4d1bd9a5",
+              "revision": 1,
+              "title": "中",
+              "snippet": "中\n中"
+            }
+          ],
+          "partial": true,
+          "notice": "结果未完整检索",
+          "cursor": {
+            "objectId": "cf6f33f1-522b-4455-b039-ed2c4d1bd9a5",
+            "ordinal": 9007199254740991
+          },
+          "observed": {
+            "rows": 4,
+            "bytes": 108,
+            "comparisons": 2,
+            "elapsedMs": 2.3716250000000016
+          }
+        },
+        {
+          "kind": "local-search.results",
+          "items": [],
+          "partial": false,
+          "notice": "检索完成",
+          "observed": {
+            "rows": 1,
+            "bytes": 47,
+            "comparisons": 0,
+            "elapsedMs": 2.164292000000003
+          }
+        }
+      ]
+    }
+  ],
+  "native_sql_timeout": {
+    "root": "/var/folders/cl/wtl8p1w508g43s7b4wqsr5gh0000gn/T/career-g6-search-control-o2IFn2",
+    "timeoutMs": 300,
+    "closeMs": 0.027582999999935964,
+    "result": {
+      "kind": "local-search.failure",
+      "code": "index_unavailable",
+      "partial": true,
+      "notice": "结果未完整检索"
+    }
+  },
+  "sqlite_busy": {
+    "root": "/var/folders/cl/wtl8p1w508g43s7b4wqsr5gh0000gn/T/career-g6-search-busy-DBpCvD",
+    "journalMode": "DELETE (controlled read-lock fault)",
+    "localControlMs": 0.8556250000000318,
+    "result": {
+      "kind": "local-search.failure",
+      "code": "index_unavailable",
+      "partial": true,
+      "notice": "结果未完整检索"
+    },
+    "recovered": {
+      "kind": "local-search.results",
+      "items": [
+        {
+          "owner": "wiki",
+          "id": "dae49478-729b-4e2f-8b2c-6dbb7bd725ac",
+          "revision": 1,
+          "title": "中文",
+          "snippet": "中文\n蒸牛蛙"
+        }
+      ],
+      "partial": false,
+      "notice": "检索完成",
+      "observed": {
+        "rows": 2,
+        "bytes": 66,
+        "comparisons": 6,
+        "elapsedMs": 2.311582999999999
+      }
+    }
+  },
+  "backup_fts_cancel": {
+    "root": "/var/folders/cl/wtl8p1w508g43s7b4wqsr5gh0000gn/T/career-g6-search-concurrent-Nf2oMG",
+    "backupPendingAtRevoke": true,
+    "progressCalls": 1411,
+    "maintenance": {
+      "processed": 8,
+      "failed": 0,
+      "pending": true
+    },
+    "revokeToExitMs": 2.243208999999979,
+    "result": {
+      "kind": "local-search.failure",
+      "code": "cancelled",
+      "partial": true,
+      "notice": "结果未完整检索"
+    },
+    "backupIntegrity": "ok"
+  },
+  "electron_utility_helper": {
+    "root": "/var/folders/cl/wtl8p1w508g43s7b4wqsr5gh0000gn/T/career-g6-search-electron-r0HUT5",
+    "result": {
+      "utilityExecPath": "/Users/frog/Projects/Career-Next/node_modules/electron/dist/Electron.app/Contents/Frameworks/Electron Helper.app/Contents/MacOS/Electron Helper",
+      "helper": {
+        "alive": true,
+        "execPath": "/Users/frog/Projects/Career-Next/node_modules/electron/dist/Electron.app/Contents/Frameworks/Electron Helper.app/Contents/MacOS/Electron Helper",
+        "electron": "44.5.1"
+      }
+    }
+  },
+  "metric_semantics": {
+    "rows": "actual returned bounded projection rows",
+    "bytes": "actual returned metadata / chunk UTF-8 payload",
+    "comparisons": "actual JS precise character comparisons",
+    "not_measured": [
+      "SQLite internal B-tree visits",
+      "physical disk I/O",
+      "native FTS instruction count"
+    ]
+  },
+  "typecheck": {
+    "command": "npm run typecheck",
+    "exit_code": 0,
+    "output": "\n> career-next@0.0.0 pretypecheck\n> npm run generate\n\n\n> career-next@0.0.0 generate\n> node scripts/generate-modules.mjs\n\n\n> career-next@0.0.0 typecheck\n> tsc --noEmit\n\n"
+  },
+  "verification_owned_by_root_or_f3": [
+    "normal packaged App search",
+    "normal App stop/revoke while search/FTS/backup active",
+    "release6 owner dirty notifications",
+    "purge / filtered backup / restore rebuild"
+  ],
+  "parent_sigkill": {
+    "root": "/var/folders/cl/wtl8p1w508g43s7b4wqsr5gh0000gn/T/career-g6-search-parent-death-627wE9",
+    "parentPid": 63083,
+    "childPid": 63084,
+    "parentExit": {
+      "code": null,
+      "signal": "SIGKILL"
+    },
+    "elapsedMs": 73.193334,
+    "helperAliveAfterDeadline": false,
+    "startedActualNativeSQL": true
+  },
+  "child_self_deadline": {
+    "root": "/var/folders/cl/wtl8p1w508g43s7b4wqsr5gh0000gn/T/career-g6-search-self-deadline-GFtTmh",
+    "parentPid": 63085,
+    "childPid": 63086,
+    "helperExit": {
+      "code": null,
+      "signal": "SIGKILL"
+    },
+    "elapsedMs": 435.23175,
+    "hostAlive": true,
+    "hostTimer": false,
+    "childDeadlineMs": 300
+  },
+  "watchdog": {
+    "kind": "fixed branch in same artifact Worker",
+    "poll_ms": 50,
+    "maximum_helpers": 2,
+    "watchdogs_per_helper": 1,
+    "database_connections": 0,
+    "eval": false,
+    "parent_death": "OS ppid mismatch or original parent no longer exists",
+    "self_deadline": "trusted timeout capped at 5000ms; production default 1500ms"
+  }
+}
